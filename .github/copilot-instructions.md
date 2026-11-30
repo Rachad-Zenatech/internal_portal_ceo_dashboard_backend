@@ -71,6 +71,13 @@ These rules apply to every AI coding agent working in this repository.
 - Do not introduce additional dependencies without justification.
 - Ask before performing destructive database or infrastructure operations.
 
+### 0.5.2 Trace Affected Section & Callbacks End-to-End When Fixing Issues
+
+When investigating or fixing a bug, crash, or broken behavior:
+- **Inspect the full affected section:** Read the entire flow of the section where the issue occurs (not just the single line throwing an error), using `.agents/project-index.md` and `.agents/code-map/` to locate all related components, hooks, services, routes, and config.
+- **Trace the full callback and data-flow chain:** Follow every callback, event handler, API call, and response/error path end-to-end (UI -> callback/handler -> hook/service -> API/backend -> state/render) to confirm where the failure actually originates and ensure the fix is applied at the root cause rather than a partial symptom.
+- **Verify the fix end-to-end:** Confirm the callback/flow succeeds after the edit (including build, typecheck, and targeted runtime/API verification) before concluding.
+
 ### 0.6 Verification
 
 - Run `py_compile` for touched backend files.
