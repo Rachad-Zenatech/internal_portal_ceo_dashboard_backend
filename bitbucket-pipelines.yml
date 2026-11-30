@@ -203,17 +203,19 @@ pipelines:
                 set -e
                 cd ~/internal_portal_ceo_dashboard_backend
                 chmod 600 .env .env.production
-                if sudo docker compose version >/dev/null 2>&1; then
-                  COMPOSE="sudo docker compose"
-                elif sudo /usr/local/bin/docker-compose version >/dev/null 2>&1; then
-                  COMPOSE="sudo /usr/local/bin/docker-compose"
-                else
-                  sudo mkdir -p /usr/local/lib/docker/cli-plugins
-                  sudo curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/lib/docker/cli-plugins/docker-compose
-                  sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
-                  COMPOSE="sudo docker compose"
-                fi
+                sudo mkdir -p /usr/local/lib/docker/cli-plugins
+                sudo curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/lib/docker/cli-plugins/docker-compose
+                sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+                COMPOSE="sudo docker compose"
+                BUILDX_VER="$(curl -fsSLI -o /dev/null -w "%{url_effective}" https://github.com/docker/buildx/releases/latest | sed "s#.*/##" || true)"
+                [ -n "$BUILDX_VER" ] || BUILDX_VER="v0.21.3"
+                ARCH="$(uname -m)"
+                [ "$ARCH" = "x86_64" ] && ARCH="amd64"
+                [ "$ARCH" = "aarch64" ] && ARCH="arm64"
+                sudo curl -fsSL "https://github.com/docker/buildx/releases/download/${BUILDX_VER}/buildx-${BUILDX_VER}.linux-${ARCH}" -o /usr/local/lib/docker/cli-plugins/docker-buildx
+                sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-buildx
                 $COMPOSE version
+                sudo docker buildx version
                 $COMPOSE -f docker-compose.prod.yml config --quiet
                 $COMPOSE -f docker-compose.prod.yml up -d --build --remove-orphans
                 $COMPOSE -f docker-compose.prod.yml ps
