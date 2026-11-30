@@ -48,7 +48,7 @@ pipelines:
               SG_ID="${AWS_SECURITY_GROUP_ID:-}"
 
               cleanup() {
-                rm -f ec2-key.pem /tmp/git-crypt-key /tmp/repo.bundle
+                rm -f ec2-key.pem /tmp/git-crypt-key /tmp/repo.bundle /tmp/ec2.env
                 if [ "$AWS_SG_AUTHORIZED" -eq 1 ] && [ -n "$RUNNER_IP" ] && [ -n "$SG_ID" ]; then
                   aws ec2 revoke-security-group-ingress \
                     --region "$AWS_REGION_VAL" \
@@ -176,7 +176,27 @@ pipelines:
                 echo \"Deploying commit: \$(git rev-parse --short HEAD)\"
               "
 
-              scp -o StrictHostKeyChecking=no -i ec2-key.pem .env.production "$EC2_USER@$EC2_HOST":~/internal_portal_ceo_dashboard_backend/.env
+              python3 - <<'PY'
+              from pathlib import Path
+              raw_lines = Path(".env.production").read_text(encoding="utf-8-sig", errors="replace").splitlines()
+              out, i = [], 0
+              while i < len(raw_lines):
+                  line = raw_lines[i]
+                  i += 1
+                  s = line.strip()
+                  if s.startswith("EC2_SSH_KEY="):
+                      v = s.split("=", 1)[1].strip()
+                      if "-----END" not in v and (v.strip() in ("", '"', "'") or "-----BEGIN" in v):
+                          while i < len(raw_lines):
+                              nxt = raw_lines[i]
+                              i += 1
+                              if "-----END" in nxt:
+                                  break
+                      continue
+                  out.append(line)
+              Path("/tmp/ec2.env").write_text("\n".join(out) + "\n", encoding="utf-8")
+              PY
+              scp -o StrictHostKeyChecking=no -i ec2-key.pem /tmp/ec2.env "$EC2_USER@$EC2_HOST":~/internal_portal_ceo_dashboard_backend/.env
 
               ssh -o StrictHostKeyChecking=no -i ec2-key.pem "$EC2_USER@$EC2_HOST" '
                 set -e
