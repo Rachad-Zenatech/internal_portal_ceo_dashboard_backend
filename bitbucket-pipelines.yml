@@ -53,7 +53,7 @@ pipelines:
                   aws ec2 revoke-security-group-ingress \
                     --region "$AWS_REGION_VAL" \
                     --group-id "$SG_ID" \
-                    --protocol tcp --port 22 --cidr "${RUNNER_IP}/32" || true
+                    --protocol tcp --port 22 --cidr "${RUNNER_IP}/32" > /dev/null 2>&1 || true
                 fi
               }
               trap cleanup EXIT
@@ -140,10 +140,10 @@ pipelines:
                   aws ec2 authorize-security-group-ingress \
                     --region "$AWS_REGION_VAL" \
                     --group-id "$SG_ID" \
-                    --protocol tcp --port 22 --cidr "${RUNNER_IP}/32" || true
+                    --protocol tcp --port 22 --cidr "${RUNNER_IP}/32" > /dev/null 2>&1 || true
                   AWS_SG_AUTHORIZED=1
                 else
-                  echo "WARNING: Could not determine AWS_SECURITY_GROUP_ID for $EC2_HOST; skipping SG SSH authorization."
+                  echo "WARNING: Could not determine AWS_SECURITY_GROUP_ID; skipping SG SSH authorization."
                 fi
               fi
 
