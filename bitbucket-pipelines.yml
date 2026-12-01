@@ -167,6 +167,7 @@ pipelines:
                 mkdir -p ~/internal_portal_ceo_dashboard_backend
                 cd ~/internal_portal_ceo_dashboard_backend
                 if [ -d .git ]; then
+                  [ -d data ] && sudo chown -R "\$(id -u):\$(id -g)" data || true
                   git fetch /tmp/repo.bundle HEAD
                   git reset --hard FETCH_HEAD
                 else
@@ -217,6 +218,7 @@ pipelines:
                 $COMPOSE version
                 sudo docker buildx version
                 $COMPOSE -f docker-compose.prod.yml config --quiet
+                sudo mkdir -p data/upload_files && sudo chown -R 10001:10001 data
                 $COMPOSE -f docker-compose.prod.yml up -d --build --remove-orphans
                 $COMPOSE -f docker-compose.prod.yml ps
                 sudo docker image prune -f
