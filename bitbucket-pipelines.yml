@@ -167,7 +167,7 @@ pipelines:
                 mkdir -p ~/internal_portal_ceo_dashboard_backend
                 cd ~/internal_portal_ceo_dashboard_backend
                 if [ -d .git ]; then
-                  [ -d data ] && sudo chown -R "\$(id -u):\$(id -g)" data || true
+                  [ -d data ] && sudo chown -R \$(id -u):\$(id -g) data || true
                   git fetch /tmp/repo.bundle HEAD
                   git reset --hard FETCH_HEAD
                 else
