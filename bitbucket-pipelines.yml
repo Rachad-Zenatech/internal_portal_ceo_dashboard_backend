@@ -161,8 +161,8 @@ pipelines:
               PY
 
               git bundle create /tmp/repo.bundle HEAD
-              scp -o StrictHostKeyChecking=no -i ec2-key.pem /tmp/repo.bundle "$EC2_USER@$EC2_HOST":/tmp/repo.bundle
-              ssh -o StrictHostKeyChecking=no -i ec2-key.pem "$EC2_USER@$EC2_HOST" "
+              scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ec2-key.pem /tmp/repo.bundle "$EC2_USER@$EC2_HOST":/tmp/repo.bundle
+              ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ec2-key.pem "$EC2_USER@$EC2_HOST" "
                 set -e
                 mkdir -p ~/internal_portal_ceo_dashboard_backend
                 cd ~/internal_portal_ceo_dashboard_backend
@@ -197,10 +197,10 @@ pipelines:
                   out.append(line)
               Path("/tmp/ec2.env").write_text("\n".join(out) + "\n", encoding="utf-8")
               PY
-              scp -o StrictHostKeyChecking=no -i ec2-key.pem /tmp/ec2.env "$EC2_USER@$EC2_HOST":~/internal_portal_ceo_dashboard_backend/.env
-              scp -o StrictHostKeyChecking=no -i ec2-key.pem /tmp/ec2.env "$EC2_USER@$EC2_HOST":~/internal_portal_ceo_dashboard_backend/.env.production
+              scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ec2-key.pem /tmp/ec2.env "$EC2_USER@$EC2_HOST":~/internal_portal_ceo_dashboard_backend/.env
+              scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ec2-key.pem /tmp/ec2.env "$EC2_USER@$EC2_HOST":~/internal_portal_ceo_dashboard_backend/.env.production
 
-              ssh -o StrictHostKeyChecking=no -i ec2-key.pem "$EC2_USER@$EC2_HOST" '
+              ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ec2-key.pem "$EC2_USER@$EC2_HOST" '
                 set -e
                 cd ~/internal_portal_ceo_dashboard_backend
                 chmod 600 .env .env.production

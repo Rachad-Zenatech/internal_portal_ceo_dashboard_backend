@@ -465,7 +465,7 @@ jobs:
           install -m 600 /dev/null ec2-key.pem
           printf '%s\n' "$EC2_SSH_KEY" > ec2-key.pem
 
-          ssh -o StrictHostKeyChecking=no -i ec2-key.pem "$EC2_USER@$EC2_HOST" "
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ec2-key.pem "$EC2_USER@$EC2_HOST" "
             if [ ! -d ~/internal_portal_ceo_dashboard_backend/.git ]; then
               git clone https://x-access-token:${{ secrets.GITHUB_TOKEN || secrets.PAT_TOKEN || github.token }}@github.com/${{ github.repository }}.git ~/internal_portal_ceo_dashboard_backend
             else
@@ -583,9 +583,9 @@ jobs:
             echo "SESSION_COOKIE_SECURE=true"
           } > .env.production
 
-          scp -o StrictHostKeyChecking=no -i ec2-key.pem .env.production "$EC2_USER@$EC2_HOST":~/internal_portal_ceo_dashboard_backend/.env.production
+          scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ec2-key.pem .env.production "$EC2_USER@$EC2_HOST":~/internal_portal_ceo_dashboard_backend/.env.production
 
-          ssh -o StrictHostKeyChecking=no -i ec2-key.pem "$EC2_USER@$EC2_HOST" "
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ec2-key.pem "$EC2_USER@$EC2_HOST" "
             cd ~/internal_portal_ceo_dashboard_backend
             sudo mkdir -p data data/upload_files
             sudo chown -R 10001:10001 data 2>/dev/null || sudo chmod -R 777 data
